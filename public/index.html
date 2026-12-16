@@ -136,6 +136,16 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 tr.tot td{background:var(--mark);font-weight:800}
 tbody tr.click{cursor:pointer}tbody tr.click:hover td{background:color-mix(in srgb,var(--brand2) 55%,transparent)}
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-bottom:16px}
+.dcards{display:grid;gap:8px}
+.dcard{--sc:var(--line);display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:10px 10px 10px 0;border:1px solid var(--line);border-radius:14px;background:var(--surface);position:relative;overflow:hidden;transition:box-shadow .15s}
+.dcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--sc)}
+.dcard:hover{box-shadow:0 4px 14px rgb(15 30 37/.08)}
+.dcard.st-ok{--sc:var(--ok)}.dcard.st-warn{--sc:var(--warn)}.dcard.st-info{--sc:var(--a2)}.dcard.st-bad{--sc:var(--bad)}.dcard.st-none{--sc:var(--brand)}
+.dcard .dt{display:flex;flex-direction:column;align-items:center;line-height:1.1;padding-left:4px}.dcard .dt b{font-size:15.5px;font-variant-numeric:tabular-nums}.dcard .dt small{color:var(--mute);font-size:11px;margin-top:2px}
+.dcard .nm{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:14.5px;line-height:1.25;overflow:hidden;overflow-wrap:anywhere}
+.dcard .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}.dcard .tags>*{font-size:11.5px}
+.dcard .op{align-self:start}
+.dcard .da{grid-column:2/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.dcard .da .qst{flex:1 1 110px;min-width:0;min-height:32px;font-size:12.5px}.dcard .da .btn.s{min-height:32px;padding:4px 10px;font-size:12.5px}
 .stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .rep h3{margin:24px 0 10px}
 .rep .head{padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:6px}.rep .head h2{font-size:clamp(20px,2.4vw,24px)}
@@ -612,8 +622,12 @@ function dayListHTML(day){
   const c=k=>count(R,r=>(r.statut||'prevu')===k);
   return `<section class="panel dlist"><div class="ph"><h3>Rendez-vous du ${esc(frDate(day))}</h3><span class="note">${R.length} au total</span></div>
   <div class="stats">${Object.entries(STATUTS).map(([k,[l,cl]])=>c(k)?`<span class="chip ${cl}">${c(k)} ${esc(l.toLowerCase())}</span>`:'').join('')}</div>
-  ${R.length?R.map(r=>{const st=r.statut||'prevu';return `<div class="row2"><b class="h">${esc(r.heure||'--:--')}</b><div><b>${esc(r.nom)}</b><div class="meta note" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px">${tag(r.acte)}${stChip(r)}${r.prio==='urgence'?'<span class="chip bad">Urgence</span>':r.prio==='prio'?'<span class="chip warn">Prioritaire</span>':''}</div></div>
-  <div class="act row" style="gap:6px">${stSel(r)}${st==='prevu'?`<button class="btn s p" data-a="arrive" data-id="${esc(r.id)}">${ic('check',16)}Arrivé</button><button class="btn s" data-a="absent" data-id="${esc(r.id)}">Absent</button>`:''}<button class="btn s ghost" data-a="rdv" data-id="${esc(r.id)}">Ouvrir</button></div></div>`}).join(''):emptyBox('Aucun rendez-vous ce jour.','cal')}</section>`;
+  <div class="dcards">${R.length?R.map(r=>{const st=r.statut||'prevu',cl=STATUTS[st]?STATUTS[st][1]:'';return `<article class="dcard st-${cl||'none'}">
+  <div class="dt"><b>${esc(r.heure||'--:--')}</b><small>${esc(dur(r))} min</small></div>
+  <div class="db"><b class="nm" title="${esc(r.nom)}">${esc(r.nom)}</b><div class="tags">${tag(r.acte)}${r.prio==='urgence'?'<span class="chip bad">Urgence</span>':r.prio==='prio'?'<span class="chip warn">Prioritaire</span>':''}</div></div>
+  <button class="btn s icon ghost op" data-a="rdv" data-id="${esc(r.id)}" aria-label="Ouvrir le rendez-vous" title="Ouvrir">${ic('right',18)}</button>
+  <div class="da">${stSel(r)}${st==='prevu'?`<button class="btn s p" data-a="arrive" data-id="${esc(r.id)}">${ic('check',16)}Arrivé</button><button class="btn s" data-a="absent" data-id="${esc(r.id)}">Absent</button>`:''}</div>
+  </article>`}).join(''):emptyBox('Aucun rendez-vous ce jour.','cal')}</div></section>`;
 }
 async function qMove(id,dir){
   const r=S.rdvs.find(x=>x.id===id);if(!r)return;const Q=queueOf(r.date),i=Q.findIndex(x=>x.id===id),j=i+dir,o=Q[j];if(!o)return;
